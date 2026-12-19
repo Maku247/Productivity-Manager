@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111214" />
+    <title>Personal notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="notes-sidebar" aria-label="Notes navigation">
+        <button class="new-note-button" id="new-note" type="button">
+          <span aria-hidden="true">＋</span>
+          <span>New note</span>
+          <kbd>N</kbd>
+        </button>
+
+        <section class="sidebar-notes" aria-label="Your notes">
+          <div class="sidebar-notes-heading"><span>NOTES</span><span id="note-count"></span></div>
+          <label class="inline-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="note-search" type="search" placeholder="Find a note..." autocomplete="off" />
+            <kbd>/</kbd>
+          </label>
+          <div class="note-list" id="note-list" role="list"></div>
+          <div class="list-empty" id="list-empty" hidden>
+            <span>⌕</span><strong>No notes found</strong><small>Try another search, or make a new note.</small>
+          </div>
+          <button class="create-inline" id="create-inline" type="button"><span>＋</span> Create a note</button>
+        </section>
+
+        <div class="sidebar-section">
+          <div class="section-heading">COLLECTIONS <button class="tiny-add" type="button" aria-label="Add collection">＋</button></div>
+          <div class="collection-list" id="collection-list">
+            <button class="collection-item active" data-collection="" type="button" aria-pressed="true"><span class="collection-dot dot-all"></span>All notes</button>
+            <button class="collection-item" data-collection="Personal" type="button" aria-pressed="false"><span class="collection-dot dot-violet"></span>Personal</button>
+            <button class="collection-item" data-collection="Ideas" type="button" aria-pressed="false"><span class="collection-dot dot-amber"></span>Ideas</button>
+            <button class="collection-item" data-collection="Reading list" type="button" aria-pressed="false"><span class="collection-dot dot-mint"></span>Reading list</button>
+          </div>
+        </div>
+
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Personal</span><span class="crumb-separator">/</span><strong id="active-page-label">Notes</strong></div>
+          <nav class="app-tabs" aria-label="App pages">
+            <button class="app-tab active" id="notes-tab" type="button" aria-current="page">Notes</button>
+            <button class="app-tab" id="money-tab" type="button">Money</button>
+          </nav>
+          <div class="topbar-actions">
+            <div class="topbar-actions" id="notes-topbar-actions">
+              <span class="saved-status" id="saved-status"><span class="status-dot"></span>Loading local SQLite…</span>
+              <button class="icon-button" id="favorite-current" type="button" aria-label="Add to favorites" title="Add to favorites">☆</button>
+            </div>
+            <button class="data-tools-button" id="data-tools-open" type="button" aria-haspopup="dialog" aria-controls="data-tools-dialog">Data &amp; backup</button>
+          </div>
+        </header>
+
+        <div class="workspace" id="notes-view">
+          <section class="editor-panel" aria-label="Note editor">
+            <div class="editor-toolbar">
+              <div class="editor-breadcrumb"><span class="mini-page-icon">▤</span><span id="editor-location">Personal / Notes</span></div>
+              <div class="toolbar-actions">
+                <button class="toolbar-button" id="copy-link" type="button" title="Copy note text" aria-label="Copy note text">⧉</button>
+                <button class="toolbar-button" id="delete-note" type="button" title="Delete note" aria-label="Delete note">⌫</button>
+                <span class="toolbar-divider"></span>
+                <span class="edited-label" id="edited-label">Edited just now</span>
+              </div>
+            </div>
+            <div class="editor-scroll" id="editor-scroll">
+              <div class="editor-content" id="editor-content">
+                <div class="note-cover" aria-label="Note cover">
+                  <img class="note-cover-image" id="note-cover-image" alt="" hidden />
+                  <div class="cover-orbit orbit-one"></div>
+                  <div class="cover-orbit orbit-two"></div>
+                  <span class="cover-spark" aria-hidden="true">✳</span>
+                  <span class="cover-caption">A SMALL PAUSE</span>
+                  <label class="cover-daily-check">
+                    <input class="daily-check-input" id="daily-check-current" type="checkbox" aria-label="Mark this note checked for today" disabled />
+                    <span>Today</span>
+                  </label>
+                  <div class="cover-controls">
+                    <input id="cover-upload" type="file" accept="image/*" hidden />
+                    <button class="cover-button" id="choose-cover" type="button">Add cover</button>
+                    <button class="cover-button cover-remove" id="remove-cover" type="button" hidden>Remove</button>
+                  </div>
+                </div>
+                <div class="note-meta">
+                  <span class="meta-pill"><span class="meta-dot"></span><span id="note-collection">Personal</span></span>
+                  <span class="meta-separator">·</span>
+                  <span id="note-date">Today</span>
+                  <span class="meta-separator">·</span>
+                  <span id="word-count">0 words</span>
+                </div>
+                <input class="note-title" id="note-title" type="text" aria-label="Note title" placeholder="Untitled note" maxlength="120" />
+                <div class="note-body" id="note-body" contenteditable="true" role="textbox" aria-label="Note content" aria-multiline="true" data-placeholder="Start writing..."></div>
+                <div class="editor-hint"><span class="hint-icon">↵</span> Write freely. Your changes save as you go.</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="money-page" id="money-view" aria-labelledby="money-title" hidden>
+          <header class="money-heading">
+            <div>
+              <p class="money-kicker">MYR · PRIVATE ON THIS DEVICE</p>
+              <h1 id="money-title">Money</h1>
+              <p class="money-intro">Track net income and explore a fixed-deposit estimate. No bank connection or cloud sync.</p>
+            </div>
+            <span class="money-currency-badge">MYR</span>
+          </header>
+
+          <div class="money-summary-grid" aria-label="Current month totals">
+            <article class="money-summary-card">
+              <span>Income</span>
+              <strong id="money-income-total">MYR 0.00</strong>
+              <small>This month</small>
+            </article>
+            <article class="money-summary-card">
+              <span>Net income</span>
+              <strong id="money-net-total">MYR 0.00</strong>
+              <small>This month · income minus expenses</small>
+            </article>
+          </div>
+
+          <div class="money-content-grid">
+            <section class="money-card transactions-card" aria-labelledby="transactions-title">
+              <div class="money-section-heading">
+                <div>
+                  <h2 id="transactions-title">Transactions</h2>
+                  <p id="money-month-label">Current month</p>
+                </div>
+                <span class="money-save-status" id="money-save-status">Loading local SQLite…</span>
+              </div>
+
+              <form id="transaction-form" class="money-form">
+                <div class="money-form-grid transaction-form-grid">
+                  <label class="money-field">
+                    <span>Date</span>
+                    <input class="money-control" id="transaction-date" type="date" required />
+                  </label>
+                  <label class="money-field">
+                    <span>Type</span>
+                    <select class="money-control" id="transaction-type">
+                      <option value="expense">Expense</option>
+                      <option value="income">Income</option>
+                    </select>
+                  </label>
+                  <label class="money-field">
+                    <span>Description</span>
+                    <input class="money-control" id="transaction-description" type="text" maxlength="100" placeholder="What was it for?" required />
+                  </label>
+                  <label class="money-field">
+                    <span>Category</span>
+                    <input class="money-control" id="transaction-category" type="text" list="money-categories" maxlength="40" placeholder="e.g. Groceries" required />
+                  </label>
+                  <label class="money-field">
+                    <span>Amount · MYR</span>
+                    <input class="money-control" id="transaction-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required />
+                  </label>
+                </div>
+                <datalist id="money-categories"></datalist>
+                <div class="money-form-actions">
+                  <button class="money-primary-button" id="transaction-submit" type="submit">Add transaction</button>
+                  <button class="money-secondary-button" id="transaction-cancel" type="button" hidden>Cancel edit</button>
+                </div>
+              </form>
+
+              <div class="money-list" id="transaction-list" aria-live="polite"></div>
+              <div class="money-empty-state" id="transaction-empty">
+                <strong>No transactions yet</strong>
+                <span>Add an income or expense above to start tracking.</span>
+              </div>
+            </section>
+
+            <section class="money-card net-history-card" aria-labelledby="net-history-title">
+              <div class="money-section-heading">
+                <div>
+                  <h2 id="net-history-title">Net income by period</h2>
+                  <p>Recorded income minus recorded expenses. Weeks run Monday–Sunday.</p>
+                </div>
+              </div>
+              <nav class="period-tabs" id="net-period-tabs" aria-label="Net income period">
+                <button class="period-tab active" type="button" data-period="weekly" aria-pressed="true">Weekly</button>
+                <button class="period-tab" type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+              </nav>
+              <div class="net-period-list" id="net-period-list" aria-live="polite"></div>
+              <div class="money-empty-state" id="net-period-empty">
+                <strong>No recorded income or expenses yet</strong>
+                <span>Add transactions to see weekly and monthly net totals.</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="money-card fixed-deposit-card" aria-labelledby="fixed-deposit-title">
+            <div class="money-section-heading">
+              <div>
+                <h2 id="fixed-deposit-title">Fixed deposit estimate</h2>
+                <p>MYR principal with interest paid and reinvested daily.</p>
+              </div>
+            </div>
+            <form id="fixed-deposit-form" class="money-form">
+              <div class="money-form-grid fixed-deposit-form-grid">
+                <label class="money-field">
+                  <span>Principal · MYR</span>
+                  <input class="money-control" id="fd-principal" type="number" min="0" step="0.01" value="0" required />
+                </label>
+                <label class="money-field">
+                  <span>Annual rate · %</span>
+                  <input class="money-control" id="fd-annual-rate" type="number" min="0" max="100" step="0.01" value="0" required />
+                </label>
+                <label class="money-field">
+                  <span>Term · months</span>
+                  <input class="money-control" id="fd-term-months" type="number" min="1" max="360" step="1" value="12" required />
+                </label>
+              </div>
+              <div class="money-form-actions">
+                <button class="money-primary-button" type="submit">Update estimate</button>
+              </div>
+            </form>
+            <div class="fd-estimate-grid">
+              <div><span>Daily rate</span><strong id="fd-daily-rate">0.0000%</strong></div>
+              <div><span>First daily payout</span><strong id="fd-daily-payout">MYR 0.00</strong></div>
+              <div><span>Estimated value at term</span><strong id="fd-maturity-value">MYR 0.00</strong></div>
+            </div>
+            <div class="fd-chart-legend">
+              <span><i class="fd-legend-principal"></i>Principal</span>
+              <span><i class="fd-legend-projection"></i>Projected value</span>
+            </div>
+            <svg class="fd-chart" id="fixed-deposit-chart" viewBox="0 0 640 250" role="img" aria-labelledby="fd-chart-title fd-chart-description">
+              <title id="fd-chart-title">Fixed deposit estimate</title>
+              <desc id="fd-chart-description">Estimated principal and reinvested daily interest over the selected term.</desc>
+            </svg>
+            <p class="fd-disclaimer">Estimate only: annual rate divided by 365, compounded daily. Actual bank terms, fees, and taxes may differ. Fixed-deposit principal is separate from transaction totals.</p>
+          </section>
+        </section>
+      </main>
+      <dialog class="data-tools-dialog" id="data-tools-dialog" aria-labelledby="data-tools-title">
+        <div class="data-tools-dialog-header">
+          <div>
+            <p class="money-kicker">LOCAL DATA ONLY</p>
+            <h2 id="data-tools-title">Import &amp; backup</h2>
+          </div>
+          <button class="data-tools-close" id="data-tools-close" type="button" aria-label="Close data tools">×</button>
+        </div>
+        <p class="data-tools-intro">Notes and Money now read and save to this computer’s SQLite database. Browser import reads saved notes, covers, and money data from this address and browser profile: <strong id="data-source-origin"></strong>. It never deletes those browser records. Import before adding SQLite data; importing is available only while the database has no app data. Covers are limited to 20 MiB each and transfers to 512 MiB.</p>
+
+        <section class="data-tools-section" aria-labelledby="browser-import-title">
+          <h3 id="browser-import-title">Import browser data</h3>
+          <p>Preview the saved records before importing them into this computer’s SQLite database. Import is allowed only when the database has no app data.</p>
+          <button class="money-secondary-button" id="browser-import-preview" type="button">Scan this browser</button>
+          <div class="data-tools-result" id="browser-import-result" role="status" aria-live="polite" hidden></div>
+          <div class="data-tools-confirm" id="browser-import-confirm" hidden>
+            <p id="browser-import-counts"></p>
+            <button class="money-primary-button" id="browser-import-apply" type="button">Import without deleting browser data</button>
+          </div>
+        </section>
+
+        <section class="data-tools-section" aria-labelledby="backup-title">
+          <h3 id="backup-title">Backup &amp; restore</h3>
+          <p>Download a versioned backup file, or validate a backup before restoring. Restore replaces SQLite data and first saves an automatic pre-restore database copy. Older browser records remain untouched.</p>
+          <div class="data-tools-actions">
+            <button class="money-secondary-button" id="backup-download" type="button">Download backup</button>
+            <label class="money-secondary-button data-tools-file-label" for="backup-file">Choose backup file</label>
+            <input id="backup-file" type="file" accept=".json,application/json" hidden />
+          </div>
+          <div class="data-tools-result" id="backup-result" role="status" aria-live="polite" hidden></div>
+          <div class="data-tools-confirm" id="restore-confirm" hidden>
+            <p id="restore-counts"></p>
+            <button class="money-primary-button restore-button" id="backup-restore-apply" type="button">Restore backup and replace SQLite data</button>
+          </div>
+        </section>
+      </dialog>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
